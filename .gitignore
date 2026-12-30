@@ -27,3 +27,7 @@ workers/rooms/tsconfig.tsbuildinfo
 
 # Layout audit screenshots and findings
 /.audit/
+
+# The episode archive as scripts/build-archive.ts lays it out
+/.archive/
+/.archive.tmp/

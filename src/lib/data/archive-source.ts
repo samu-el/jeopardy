@@ -12,9 +12,11 @@ export type { EpisodeListing };
 
 // Same data source the upstream howardchung/jeopardy app uses.
 // The j-archive-parser repository publishes a compiled gzipped JSON to its
-// `release` branch with every Jeopardy! episode it has scraped.
+// `release` branch with every Jeopardy! episode it has scraped. This is the
+// file itself, not the github.com link that redirects to it, and the same
+// address `scripts/build-archive.ts` reads.
 const ARCHIVE_URL =
-  "https://github.com/howardchung/j-archive-parser/raw/release/jeopardy.json.gz";
+  "https://raw.githubusercontent.com/howardchung/j-archive-parser/release/jeopardy.json.gz";
 
 export interface RawEpisode {
   epNum: string;
@@ -137,8 +139,10 @@ export function listEpisodes(
   } = {},
 ): { total: number; episodes: EpisodeListing[] } {
   const term = options.query?.trim().toLowerCase();
-  const themeFilter = options.theme && options.theme !== "all" ? options.theme : undefined;
-  const decadeFilter = options.decade && options.decade !== "all" ? options.decade : undefined;
+  const themeFilter =
+    options.theme && options.theme !== "all" ? options.theme : undefined;
+  const decadeFilter =
+    options.decade && options.decade !== "all" ? options.decade : undefined;
   const all: EpisodeListing[] = [];
   for (const [key, episode] of Object.entries(archive)) {
     const theme = classifyTheme(episode.info);
@@ -220,7 +224,10 @@ export function popularCategories(
 }
 
 /** Episodes per decade, optionally within one theme so the chips never lead nowhere. */
-export function decadeCounts(archive: RawEpisodeMap, theme?: string): Record<string, number> {
+export function decadeCounts(
+  archive: RawEpisodeMap,
+  theme?: string,
+): Record<string, number> {
   const counts: Record<string, number> = { all: 0 };
   const themeFilter = theme && theme !== "all" ? theme : undefined;
   for (const episode of Object.values(archive)) {
@@ -233,12 +240,8 @@ export function decadeCounts(archive: RawEpisodeMap, theme?: string): Record<str
   return counts;
 }
 
-export function getEpisode(
-  archive: RawEpisodeMap,
-  id: string,
-): ArchivedEpisodeInput | undefined {
-  const raw = archive[id];
-  if (!raw) return undefined;
+/** The archive's record of an episode, in the shape a game is built from. */
+export function shapeEpisode(raw: RawEpisode): ArchivedEpisodeInput {
   return {
     epNum: raw.epNum,
     airDate: raw.airDate,
@@ -249,6 +252,14 @@ export function getEpisode(
     triple: raw.triple,
     final: raw.final,
   };
+}
+
+export function getEpisode(
+  archive: RawEpisodeMap,
+  id: string,
+): ArchivedEpisodeInput | undefined {
+  const raw = archive[id];
+  return raw ? shapeEpisode(raw) : undefined;
 }
 
 export function themeCounts(archive: RawEpisodeMap): Record<string, number> {

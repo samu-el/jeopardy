@@ -10,7 +10,8 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "archive:build": "bun run scripts/build-archive.ts",
+    "build": "bun run archive:build && next build",
     "start": "next start",
     "lint": "eslint .",
     "lint:agent": "agentlint check --all",

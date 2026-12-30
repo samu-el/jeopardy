@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
   // The dev "N" badge sits bottom-left, on top of the lectern and the
   // landing copy on every phone. Build errors still show in the overlay.
   devIndicators: false,
+  // The built archive (`bun run archive:build`) is read with fs at request
+  // time, which tracing can't see; name it so it ships with these functions.
+  outputFileTracingIncludes: {
+    "/api/episodes": [".archive/**/*"],
+    "/api/episodes/\\[id\\]": [".archive/**/*"],
+  },
   async headers() {
     return [
       {
