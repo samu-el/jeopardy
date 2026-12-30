@@ -1,5 +1,6 @@
-import { getEpisode, loadArchive } from "@/lib/data/archive-source";
+import { archiveEpisode } from "@/lib/data/episodes";
 import { fixtureEpisode } from "@/lib/data/fixture-episode";
+import { cacheable } from "../cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,18 +12,20 @@ export async function GET(
   const { id } = await context.params;
   const url = new URL(request.url);
   if (url.searchParams.get("fixture") === "1" || process.env.NODE_ENV === "test") {
-    return Response.json({ id, episode: fixtureEpisode });
+    return cacheable({ id, episode: fixtureEpisode });
   }
   try {
-    const archive = await loadArchive();
-    const episode = getEpisode(archive, id);
-    if (!episode) {
+    const found = await archiveEpisode(id);
+    if (!found) {
       return Response.json({ error: "not-found" }, { status: 404 });
     }
-    return Response.json({ id, episode });
+    return cacheable(found);
   } catch (error) {
     return Response.json(
-      { error: "archive-unavailable", message: String((error as Error)?.message ?? error) },
+      {
+        error: "archive-unavailable",
+        message: String((error as Error)?.message ?? error),
+      },
       { status: 502 },
     );
   }
